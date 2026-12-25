@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # Monday 04:37 in Asia/Shanghai. GitHub cron uses UTC.
+    - cron: "37 20 * * 0"
 
 permissions: {}
 concurrency:
@@ -14,18 +17,43 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Check catalog and merge rules
+        run: |
+          python scripts/refresh.py --check
+          python -m unittest discover -s scripts
+      - name: Refresh public profiles
+        if: github.event_name != 'push'
+        timeout-minutes: 20
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r scripts/requirements.txt
+          python -u scripts/refresh.py
       - name: Validate public files
         run: |
           test -s site/index.html
           test ! -e site/CNAME
+          python scripts/refresh.py --check
           for file in site/*.js; do node --check "$file"; done
+      - name: Save the validated catalog for the next refresh
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- site/data.js; then exit 0; fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          # A stale file SHA is rejected. Only this one path can be committed here.
+          jq -n --arg sha "$(git rev-parse HEAD:site/data.js)" --rawfile data site/data.js \
+            '{branch:"main",message:"Refresh player settings and equipment",sha:$sha,content:($data|@base64)}' |
+            gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/site/data.js" --input - --jq .commit.html_url
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site

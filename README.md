@@ -8,4 +8,16 @@
 
 GitHub Actions 只将 `site/` 目录发布到此仓库的 GitHub Pages。站点使用相对资源路径，无需配置域名。
 
+## 选手资料
+
+每周一北京时间 04:37 计划更新一次。也可在 [Publish playbook](https://github.com/Fuya0/esports/actions/workflows/publish.yml) 选择 Run workflow 手动更新。推送到 main 时只做校验和部署。
+
+- [CS2Settings](https://cs2settings.com/players) 提供 CS2 选手和队伍的公开资料。
+- EsportSettings 提供 [VALORANT](https://esportsettings.com/game/valorant/) 和 [英雄联盟](https://esportsettings.com/game/leagueoflegends/) 的公开资料。
+- 早期人工整理的补充资料链接保留在选手档案中。日期代表最近采集时间，选手可能已更换装备或设置。
+
+脚本按站点访问规则限速读取公开 HTML，更新榜单和常用选手。校验失败或暂时缺席的选手保留上次记录。全部来源失败时停止发布。更新成功后仅将 `site/data.js` 写回本仓库，使用 GitHub Actions 提供的临时权限，无需个人令牌。
+
+本地运行需要 Python 3.12。仅检查已有数据时运行 `python scripts/refresh.py --check`，运行测试使用 `python -m unittest discover -s scripts`。需要手动同步时，先用 `python -m pip install -r scripts/requirements.txt` 安装依赖，再执行 `python scripts/refresh.py`。
+
 选手、队伍、产品与游戏的名称、标识及图片归各自权利人所有。本站与各赛事及厂商无隶属关系。

@@ -130,12 +130,27 @@ function reticle(p) {
 function stat(label,value) {
   return `<div class="stat-cell"><small>${label}</small><b>${escapeText(value??"—")}</b></div>`;
 }
-function playerStat(p) {
-  if (p.game==="lol" && p.role) return stat("位置",p.role);
-  if (p.edpi!=null) return stat("eDPI",p.edpi);
-  if (p.video?.resolution) return stat("分辨率",p.video.resolution);
-  if (p.hz) return stat("回报率",p.hz+" Hz");
-  return stat("外设",devices(p).length+" 款");
+function mouseStats(p,full=false) {
+  const cells=[];
+  if (Number.isFinite(p.dpi) && p.dpi>0) cells.push(stat("鼠标 DPI",p.dpi));
+  if (Number.isFinite(p.sens)) cells.push(stat((full?"游戏内":"")+(p.game==="lol"?"鼠标速度":"灵敏度"),p.sens));
+  if (full && cells.length) {
+    if (p.game==="lol" && p.role) cells.push(stat("位置",p.role));
+    else if (Number.isFinite(p.edpi)) cells.push(stat("eDPI",p.edpi));
+  }
+  return cells;
+}
+function cardStats(p) {
+  const cells=mouseStats(p);
+  const preview=reticle(p);
+  if (preview) cells.push(`<div class="stat-cell"><small>准星预览</small><b class="preview-cross">${preview}</b></div>`);
+  if (p.video?.resolution) cells.push(stat("分辨率",p.video.resolution));
+  if (p.game==="lol" && p.role) cells.push(stat("位置",p.role));
+  if (Number.isFinite(p.edpi)) cells.push(stat("eDPI",p.edpi));
+  if (p.binds.length) cells.push(stat("键位",p.binds.length+" 项"));
+  const gear=devices(p);
+  if (gear.length) cells.push(stat("外设",gear.length+" 款"));
+  return cells.slice(0,3).join("");
 }
 function favoriteButton(p, modal = false) {
   const saved = favorites.has(p.id);
@@ -143,17 +158,15 @@ function favoriteButton(p, modal = false) {
   return `<button type="button" class="${modal ? "icon-button" : "favorite"}${saved ? " selected" : ""}" data-fav="${p.id}" title="${label}" aria-label="${label}" aria-pressed="${saved}">${icon("bookmark")}</button>`;
 }
 function playerCard(p) {
-  const g = games[p.game], isLeague = p.game === "lol";
-  const preview = reticle(p);
-  const third = preview ? `<div class="stat-cell"><small>准星预览</small><b class="preview-cross">${preview}</b></div>`
-    : p.video?.resolution ? stat("分辨率",p.video.resolution) : playerStat(p);
+  const g = games[p.game];
+  const firstDevice=devices(p)[0];
   return `<article class="player-card" style="--game-color:${g.color}">
     <a href="#/player/${p.id}" class="player-top" data-profile="${p.id}">${avatar(p)}
       <span><strong class="player-name">${escapeText(p.name)}</strong><span class="player-byline"><i class="game-dot"></i>${g.short}${p.team?`<span aria-hidden="true">·</span>${escapeText(p.team)}`:""}</span></span></a>
     ${favoriteButton(p)}
-    ${p.gear?.mouse?deviceLink(p,"mouse","card-mouse"):""}
+    ${firstDevice?deviceLink(p,firstDevice,"card-mouse"):""}
     <a href="#/player/${p.id}" class="player-stats" data-profile="${p.id}" aria-label="查看 ${escapeText(p.name)} 完整配置">
-    ${stat("鼠标 DPI",p.dpi)}${stat(isLeague ? "鼠标速度" : "灵敏度",p.sens)}${third}</a>
+    ${cardStats(p)}</a>
   </article>`;
 }
 function home() {
@@ -308,22 +321,27 @@ function gearPage() {
     </div>
     <div id="results" aria-live="polite">${renderGearResults(filter)}</div></div>`;
 }
-function matches(p, query) {
-  const q=normalize(query);
-  if (!q) return true;
+function playerFields(p) {
   const g=games[p.game];
-  const color=colorNames[p.color];
-  const units={dpi:p.dpi,edpi:p.edpi,hz:p.hz};
+  const color=p.crosshair && colorNames[p.color];
   const gearText=devices(p).map(key=>modelFields(key,p.gear[key])).join(" ");
   const videoText=Object.entries(p.video || {}).map(([key,value])=>[videoTypes[key],normalize(value)].join(" ")).join(" ");
-  const fields=[
+  const fields=normalize([
     gearText,videoText,p.name,p.team,p.country,p.role,aliases[p.id],g.name,g.english,g.short,g.aliases,g.genre,
-    "鼠标设置 dpi",p.game==="lol" ? "鼠标速度" : "准星代码 灵敏度 edpi 瞄准 开镜 回报率 hz",
-    p.ads!=null?"ads 瞄具灵敏度":"",p.crosshair,color && color+"准星",p.color,
-    p.binds.length ? "键盘设置 键位 技能键" : "",...g.tags.map(t=>t[1]),...p.binds.flat()
-  ].join(" ").toLowerCase();
-  const terms=q.replace(/(\d+)\s+(edpi|dpi|hz)\b/g,"$1$2").replace(/\b(edpi|dpi|hz)\s+(\d+)/g,"$2$1");
-  return terms.split(/\s+/).every(word=>{
+    Number.isFinite(p.dpi)?"鼠标设置 dpi":"",Number.isFinite(p.edpi)?"edpi":"",
+    Number.isFinite(p.sens)?(p.game==="lol" ? "鼠标设置 鼠标速度" : "鼠标设置 灵敏度 瞄准"):"",
+    p.hz?"回报率 hz":"",p.zoom!=null?"开镜":"",p.ads!=null?"ads 瞄具灵敏度":"",
+    p.crosshair?"准星代码":"",p.crosshair,color && color+"准星",p.crosshair && p.color,
+    p.binds.length ? "键盘设置 键位设置 技能键" : "",...p.binds.flat()
+  ].join(" "));
+  return {fields,gearText,videoText};
+}
+const searchIndex = new Map(players.map(p=>[p.id,playerFields(p)]));
+function matches(p, terms) {
+  if (!terms.length) return true;
+  const {fields,gearText,videoText}=searchIndex.get(p.id);
+  const units={dpi:p.dpi,edpi:p.edpi,hz:p.hz};
+  return terms.every(word=>{
     const measure=word.match(/^(\d+)(edpi|dpi|hz)$/) || word.match(/^(edpi|dpi|hz)(\d+)$/);
     if (measure) {
       const [,first,second]=measure;
@@ -331,7 +349,7 @@ function matches(p, query) {
       return units[unit]===value || (unit==="hz" && parseFloat(p.video?.refreshRate)===value);
     }
     if (/^\d+(?:\.\d+)?$/.test(word)) {
-      return [p.dpi,p.edpi,p.sens,p.hz,p.ads,p.zoom].includes(Number(word)) || p.binds.some(([,key])=>key===word)
+      return p.name===word || [p.dpi,p.edpi,p.sens,p.hz,p.ads,p.zoom].includes(Number(word)) || p.binds.some(([,key])=>key===word)
         || [gearText,videoText].some(field=>field.split(/[^0-9.]+/).includes(word));
     }
     return fields.includes(word);
@@ -347,16 +365,22 @@ function emptyState(title, action) {
 function currentList() {
   const r = route();
   const filter = r.page==="game" ? r.game : gameFilter(r.params);
-  return players.filter(p => (r.page !== "favorites" || favorites.has(p.id)) && (filter==="all" || filter===p.game) && matches(p,r.params.get("q")||""));
+  const query=normalize(r.params.get("q"));
+  const terms=query ? query.replace(/(\d+)\s+(edpi|dpi|hz)\b/g,"$1$2").replace(/\b(edpi|dpi|hz)\s+(\d+)/g,"$2$1").split(/\s+/) : [];
+  const list=players.filter(p => (r.page !== "favorites" || favorites.has(p.id)) && (filter==="all" || filter===p.game) && matches(p,terms));
+  if (query) {
+    const exact=list.findIndex(p=>normalize(p.name)===query);
+    if (exact>0) list.unshift(...list.splice(exact,1));
+  }
+  return list;
 }
-function resultsMarkup() {
-  const list = currentList();
+function resultsMarkup(list) {
   if (list.length) {
     const r=route(), q=r.params.get("q")?.trim();
     const game=r.page==="game" ? r.game : gameFilter(r.params);
     const gearHits=q && r.page!=="favorites" && collectGear({game,q}).length;
     const link=gearHits?`<a class="matching-gear" href="#/gear?${new URLSearchParams({q,game})}">${icon("mouse")} 相关外设 · ${gearHits} 款</a>`:"";
-    return `${link}<div class="player-grid">${list.map(playerCard).join("")}</div>`;
+    return `${link}<div class="player-grid">${list.slice(0,visibleCount).map(playerCard).join("")}</div>${moreResults(list.length)}`;
   }
   if (route().page === "favorites" && !favorites.size) {
     return emptyState("暂无收藏",'<a class="secondary-btn" href="#/players">浏览选手档案</a>');
@@ -373,13 +397,26 @@ function rosterPage() {
   const title = isSaved ? "我的收藏" : "选手档案";
   const filter = gameFilter(r.params);
   const query = r.params.get("q") || "";
+  const list = currentList();
+  const count = `<span class="count-label" id="result-count">${list.length} 位选手</span>`;
   return `<div class="inner-page">${game ? `<a class="back-link" href="#/games">${icon("back")} 返回游戏库</a>
     <section class="game-banner"><img src="assets/${r.game}.webp" alt=""><small>${game.english.toUpperCase()}</small><h1 class="page-heading">${game.name}</h1><div class="banner-actions">${r.game!=="lol" ? `<a class="lab-primary game-train" href="#/trainer?game=${r.game}&device=mouse">${icon("crosshair")} 测我的灵敏度</a>` : ""}<a class="hero-gear" href="#/gear?game=${r.game}">${icon("mouse")} 查选手外设</a></div></section>
     <details class="game-guide"><summary>${r.game==="lol" ? "设置键位" : "准星与灵敏度设置"}</summary><p>${game.guide}</p></details>
     <section class="section">${sectionTitle("选手配置","PLAYER SETTINGS")}` :
-    `${backLink()}<div class="page-heading-row"><h1 class="page-heading">${title}</h1></div><section>`}
-    <div class="filters">${game ? '<span class="count-label" id="result-count">' + currentList().length + ' 位选手</span>' : `<div class="pills" aria-label="按游戏筛选">${pill("all","全部",filter)}${Object.entries(games).map(([id,g])=>pill(id,g.short,filter)).join("")}</div>`}${searchField(query)}</div>
-    <div id="results" aria-live="polite">${resultsMarkup()}</div></section></div>`;
+    `${backLink()}<div class="page-heading-row"><h1 class="page-heading">${title}</h1>${count}</div><section>`}
+    <div class="filters">${game ? count : `<div class="pills" aria-label="按游戏筛选">${pill("all","全部",filter)}${Object.entries(games).map(([id,g])=>pill(id,g.short,filter)).join("")}</div>`}${searchField(query)}</div>
+    <div id="results" aria-live="polite">${resultsMarkup(list)}</div></section></div>`;
+}
+function loadMore(target) {
+  const grid=target.parentElement.previousElementSibling;
+  const r=route(), filter=gearFilter(r.params);
+  const isGear=r.page==="gear";
+  const data=isGear ? collectGear(filter) : currentList();
+  const start=grid.childElementCount;
+  visibleCount=start+pageSize;
+  grid.insertAdjacentHTML("beforeend",data.slice(start,visibleCount).map(item=>isGear?gearCard(item,filter):playerCard(item)).join(""));
+  target.parentElement.outerHTML=moreResults(data.length);
+  grid.children[start]?.querySelector("a")?.focus({preventScroll:true});
 }
 function refreshResults() {
   const results = document.querySelector("#results");
@@ -387,9 +424,10 @@ function refreshResults() {
     results.innerHTML=renderGearResults(gearFilter(route().params));
     return;
   }
-  if (results) results.innerHTML = resultsMarkup();
+  const list=currentList();
+  if (results) results.innerHTML = resultsMarkup(list);
   const count = document.querySelector("#result-count");
-  if (count) count.textContent = currentList().length + " 位选手";
+  if (count) count.textContent = list.length + " 位选手";
 }
 function syncFavorites() {
   document.querySelector("#fav-count").textContent = favorites.size;
@@ -445,24 +483,29 @@ function updateConversion(p) {
 }
 function details(p) {
   const g = games[p.game], lol = p.game==="lol";
-  const third = lol ? stat("位置",p.role) : stat("eDPI",p.edpi);
+  const preview = reticle(p);
+  const cells = mouseStats(p,true);
+  const byline = [g.short,p.team,p.country,lol && !cells.length && p.role].filter(Boolean).join(" · ");
+  const source = sourceLine(p.gearSource===p.source && p.gearDate===p.snapshot?"配置来源":"游戏配置",p.snapshot,p.source,p.sourceName);
+  const supplement = p.extraSource && p.extraDate && p.extraSourceName ? sourceLine("补充资料",p.extraDate,p.extraSource,p.extraSourceName) : "";
   const showGearFirst=route().page==="gear";
   const extra=[p.hz&&`回报率 ${p.hz} Hz`,p.zoom!=null&&(p.ads!=null?"狙击开镜倍率 ":"开镜灵敏度 ")+p.zoom,p.ads!=null&&"瞄具倍率（ADS） "+p.ads].filter(Boolean).join("　·　");
-  return `<div class="dialog-body"><div class="dialog-head">${avatar(p)}<div><h2 class="dialog-title" id="detail-title">${p.name}</h2><small>${g.short} · ${p.team} · ${p.country}</small></div>
+  return `<div class="dialog-body"><div class="dialog-head">${avatar(p)}<div><h2 class="dialog-title" id="detail-title">${escapeText(p.name)}</h2><small>${escapeText(byline)}</small></div>
     <div class="dialog-actions">${favoriteButton(p,true)}<button class="icon-button" data-close aria-label="关闭选手档案">${icon("close")}</button></div></div>
     ${showGearFirst?deviceDetails(p):""}
-    <section class="detail-section"><h3>${icon("mouse")}鼠标设置</h3>
-    <div class="detail-stats">${stat("鼠标 DPI",p.dpi)}${stat(lol?"游戏内鼠标速度":"游戏内灵敏度",p.sens)}${third}</div>
+    ${cells.length || extra ? `<section class="detail-section"><h3>${icon("mouse")}鼠标设置</h3>
+    ${cells.length?`<div class="detail-stats">${cells.join("")}</div>`:""}
     ${extra?`<p class="instruction">${escapeText(extra)}</p>`:""}
-    ${lol?"":`
-    <details class="dpi-tool"><summary>按 DPI 换算</summary><div><label>我的 DPI <input type="number" id="my-dpi" min="1" max="100000" step="1" value="${p.dpi}" inputmode="numeric"></label><span>游戏内灵敏度 <output id="converted" for="my-dpi">${p.sens}</output></span><a class="primary-btn" id="try-converted" hidden>试用这组设置</a></div></details>`}</section>
-    ${p.crosshair ? `<section class="detail-section"><h3>${icon("crosshair")}准星代码</h3><div class="reticle-preview">${reticle(p)}<small>放大示意</small></div>
-    <div class="code-row"><code tabindex="0">${p.crosshair}</code><button type="button" class="primary-btn" data-copy="crosshair">${icon("copy")}复制准星码</button></div>
+    ${lol || !Number.isSafeInteger(p.dpi) || p.dpi<=0 || !Number.isFinite(p.sens) || p.sens<=0?"":`
+    <details class="dpi-tool"><summary>按 DPI 换算</summary><div><label>我的 DPI <input type="number" id="my-dpi" min="1" max="100000" step="1" value="${p.dpi}" inputmode="numeric"></label><span>游戏内灵敏度 <output id="converted" for="my-dpi">${p.sens}</output></span><a class="primary-btn" id="try-converted" hidden>试用这组设置</a></div></details>`}</section>`:""}
+    ${p.crosshair ? `<section class="detail-section"><h3>${icon("crosshair")}准星代码</h3>
+    ${preview?`<div class="reticle-preview">${preview}<small>放大示意</small></div>`:""}
+    <div class="code-row"><code tabindex="0">${escapeText(p.crosshair)}</code><button type="button" class="primary-btn" data-copy="crosshair">${icon("copy")}复制准星码</button></div>
     </section>` : ""}
     ${p.binds.length ? `<section class="detail-section"><div class="section-head"><h3>${icon("keyboard")}键位设置</h3><button type="button" class="primary-btn" data-copy="binds">${icon("copy")}复制键位</button></div>
-    <div class="binds">${p.binds.map(([action,key])=>`<div class="bind"><span>${action}</span><kbd>${key}</kbd></div>`).join("")}</div></section>` : ""}
+    <div class="binds">${p.binds.map(([action,key])=>`<div class="bind"><span>${escapeText(action)}</span><kbd>${escapeText(key)}</kbd></div>`).join("")}</div></section>` : ""}
     ${showGearFirst?"":deviceDetails(p)}
-    ${p.note?`<details class="source-note"><summary>配置备注</summary><p>${p.note}</p></details>`:""}<div class="source-line"><span>${p.gearSource===p.source && p.gearDate===p.snapshot?"配置来源":"游戏配置"} · ${escapeText(p.snapshot)}</span><a href="${p.source}" target="_blank" rel="noopener noreferrer">${p.sourceName}${icon("external")}</a></div></div>`;
+    ${p.note?`<details class="source-note"><summary>配置备注</summary><p>${escapeText(p.note)}</p></details>`:""}${source}${supplement}</div>`;
 }
 function openProfile(id, trigger) {
   const p = findPlayer(id);
@@ -492,6 +535,7 @@ function copyText(text) {
   return navigator.clipboard?.writeText ? navigator.clipboard.writeText(text).catch(fallback) : Promise.resolve().then(fallback);
 }
 function render(scroll=true) {
+  visibleCount=pageSize;
   window.SensitivityLab?.unmount();
   if (dialog.open) dialog.close();
   const r = route();
@@ -514,7 +558,7 @@ function render(scroll=true) {
   const heading = main.querySelector("h1")?.textContent || "选手配置";
   document.title = (dialog.open ? activePlayer.name : heading) + " · 电竞宝典 PLAYBOOK";
   syncFavorites();
-  const key = r.page+"/"+(r.game||"");
+  const key = r.page+"/"+(r.game||"")+"/"+(r.params.get("model")||"");
   if (scroll && key!==lastRoute) window.scrollTo({top:0,behavior:"instant"});
   lastRoute = key;
 }
@@ -524,6 +568,7 @@ document.addEventListener("submit",e => {
 });
 document.addEventListener("input",e => {
   if (e.target.id==="list-query") {
+    visibleCount=pageSize;
     if (route().page==="gear") updateQuery("model","");
     updateQuery("q",e.target.value);
     refreshResults();
@@ -551,6 +596,8 @@ document.addEventListener("click",async e => {
     toggleFavorite(target.dataset.fav);
   } else if (target.hasAttribute("data-search")) {
     location.hash=searchUrl(target.dataset.search);
+  } else if (target.hasAttribute("data-more")) {
+    loadMore(target);
   } else if (target.hasAttribute("data-gear-type")) {
     updateQuery("type",target.dataset.gearType==="all"?"":target.dataset.gearType);
     updateQuery("model","");
