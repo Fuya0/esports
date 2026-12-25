@@ -9,7 +9,7 @@ from urllib.robotparser import RobotFileParser
 import warnings
 
 from bs4 import BeautifulSoup
-import requests
+import httpx
 
 
 BASE = "https://esportsettings.com"
@@ -216,21 +216,23 @@ def fetch():
     """Check robots first. Stop on access limits, never traverse arbitrary links."""
     date = datetime.now(timezone.utc).date().isoformat()
     players = []
-    with requests.Session() as session:
-        session.headers["User-Agent"] = AGENT
+    with httpx.Client(http2=True, headers={"User-Agent": AGENT},
+                      timeout=httpx.Timeout(12, connect=6), follow_redirects=False) as session:
         robots = RobotFileParser()
 
         def request(path):
-            with session.get(BASE + path, allow_redirects=False, timeout=(6, 12), stream=True) as r:
+            with session.stream("GET", BASE + path) as r:
+                if path == "/robots.txt":
+                    print(f"EsportSettings {r.http_version} {r.status_code}", flush=True)
                 if r.status_code in (401, 403, 429):
                     raise PermissionError(f"EsportSettings HTTP {r.status_code}")
                 if r.status_code != 200:
-                    raise requests.HTTPError(f"HTTP {r.status_code}")
+                    raise httpx.HTTPStatusError(f"HTTP {r.status_code}", request=r.request, response=r)
                 body = bytearray()
-                for chunk in r.iter_content(32768):
+                for chunk in r.iter_bytes(32768):
                     body.extend(chunk)
                     if len(body) > 600000:
-                        raise requests.RequestException("Unexpected page size")
+                        raise httpx.RequestError("Unexpected page size")
                 return body.decode("utf-8", errors="replace")
 
         def read(path):
@@ -239,9 +241,7 @@ def fetch():
                     time.sleep(wait)
                 try:
                     return request(path)
-                except requests.exceptions.SSLError:
-                    raise
-                except (requests.ConnectionError, requests.Timeout) as exc:
+                except (httpx.NetworkError, httpx.TimeoutException, httpx.RemoteProtocolError) as exc:
                     # Do not retry a server's HTTP refusal, robots denial or throttling.
                     print(f"EsportSettings transport error: {str(exc)[:350]!r}", flush=True)
                     if wait == 15:
@@ -263,7 +263,7 @@ def fetch():
             for game, path in GAMES.items():
                 try:
                     html = get(f"/game/{path}/")
-                except requests.RequestException:
+                except httpx.HTTPError:
                     warnings.warn(f"EsportSettings {game} index unavailable")
                     html = ""
                 rosters[game] = _roster(html, game)
@@ -275,7 +275,7 @@ def fetch():
                     try:
                         html = get(f"/player/{slug}/")
                         failures = 0
-                    except requests.RequestException:
+                    except httpx.HTTPError:
                         warnings.warn(f"EsportSettings profile unavailable: {slug}")
                         failures += 1
                         if failures >= 4:
