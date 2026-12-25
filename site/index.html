@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1017">
+  <meta name="description" content="查找职业选手的外设、准星和游戏设置，测试适合你的鼠标灵敏度。">
+  <title>电竞宝典 PLAYBOOK · 职业选手配置库</title>
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="style.css?v=aim6">
+  <link rel="stylesheet" href="trainer.css?v=aim6">
+  <script src="data.js?v=aim6" defer></script>
+  <script src="trainer-model.js?v=aim6" defer></script>
+  <script src="trainer-camera.js?v=aim6" defer></script>
+  <script src="trainer.js?v=aim6" defer></script>
+  <script src="app.js?v=aim6" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要内容</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#/" aria-label="电竞宝典首页">
+        <img src="assets/mark.svg" width="39" height="39" alt="">
+        <span><strong>电竞宝典</strong><small>PLAYBOOK</small></span>
+      </a>
+      <nav class="desktop-nav" aria-label="主导航">
+        <a href="#/" data-nav="home">首页</a>
+        <a href="#/games" data-nav="games">游戏库</a>
+        <a href="#/players" data-nav="players">选手档案</a>
+        <a href="#/gear" data-nav="gear">外设库</a>
+        <a href="#/trainer?device=mouse" data-nav="trainer">灵敏度测试</a>
+      </nav>
+      <a class="collection-link" data-nav="favorites" href="#/favorites"><span data-icon="bookmark"></span><span>我的收藏</span><b id="fav-count">0</b></a>
+    </div>
+  </header>
+  <main id="main" class="shell" tabindex="-1"></main>
+  <footer class="site-footer"><div class="shell"><span class="footer-brand"><img src="assets/mark.svg" width="22" height="22" alt=""> 电竞宝典 <i>PLAYBOOK</i></span></div></footer>
+  <div class="toast" role="status" aria-live="polite" id="toast"></div>
+  <dialog id="detail-dialog" aria-labelledby="detail-title"></dialog>
+  <noscript><p>请启用 JavaScript 以搜索并查看选手配置。</p></noscript>
+</body>
+</html>
