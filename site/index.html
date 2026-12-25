@@ -8,13 +8,14 @@
   <title>电竞宝典 PLAYBOOK · 职业选手配置库</title>
   <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=pro7">
+  <link rel="stylesheet" href="style.css?v=photos8">
   <link rel="stylesheet" href="trainer.css?v=aim6">
-  <script src="data.js?v=pro7" defer></script>
+  <script src="data.js?v=photos8" defer></script>
+  <script src="media.js?v=photos8" defer></script>
   <script src="trainer-model.js?v=aim6" defer></script>
   <script src="trainer-camera.js?v=aim6" defer></script>
   <script src="trainer.js?v=aim6" defer></script>
-  <script src="app.js?v=pro7" defer></script>
+  <script src="app.js?v=photos8" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到主要内容</a>
@@ -38,6 +39,11 @@
   <footer class="site-footer"><div class="shell"><span class="footer-brand"><img src="assets/mark.svg" width="22" height="22" alt=""> 电竞宝典 <i>PLAYBOOK</i></span></div></footer>
   <div class="toast" role="status" aria-live="polite" id="toast"></div>
   <dialog id="detail-dialog" aria-labelledby="detail-title"></dialog>
+  <dialog id="photo-dialog" aria-labelledby="photo-title">
+    <button class="icon-button" type="button" aria-label="关闭大图" data-dismiss-photo><span data-icon="close"></span></button>
+    <div class="photo-stage"><img alt=""></div>
+    <div class="photo-info"><div><small></small><h2 id="photo-title"></h2></div><a target="_blank" rel="noopener noreferrer">图片来源<span data-icon="external"></span></a></div>
+  </dialog>
   <noscript><p>请启用 JavaScript 以搜索并查看选手配置。</p></noscript>
 </body>
 </html>

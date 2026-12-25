@@ -298,3 +298,79 @@ kbd{display:inline-block;font:600 13px/1.3 var(--body);border:1px solid #42515f;
 .dialog-head{position:sticky;top:0;z-index:3;background:#151c26;margin:-25px -25px 0;padding:18px 25px;border-bottom:1px solid var(--line)}
 .dialog-head+.detail-section{margin-top:0;border-top:0}
 @media(max-width:580px){.dialog-head{margin:-17px -17px 0;padding:15px 17px}}
+
+/* Player photos and the product catalog share a fixed image box at every size. */
+.avatar:not(.letter-avatar)>span{visibility:hidden}
+.avatar:not(.letter-avatar){background:linear-gradient(150deg,#53677c,#273549);box-shadow:inset 0 0 0 1px #ffffff14}
+.player-top .avatar{width:66px;height:68px}
+.dialog-head .avatar{width:70px;height:72px}
+.dialog-head{align-items:center}
+.gear-user .avatar{width:31px;height:32px}
+.gear-user{padding:2px 9px 2px 2px}
+.product-photo,.photo-stage{display:grid;place-items:center;position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 45% 30%,#f7fafb,#d1dbe1)}
+.product-photo{padding:0;border-radius:6px;flex:none}
+button.product-photo{cursor:zoom-in}
+.product-photo img,.photo-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.product-photo img{padding:7%;transition:transform .18s ease}
+.product-photo:hover img{transform:scale(1.055)}
+.compact-photo{width:39px;height:31px;border-radius:4px}
+.compact-photo img{padding:3px}
+.card-mouse{gap:10px}
+.card-mouse small{font-size:11px;flex:none;color:var(--muted)}
+.photo-portrait{padding:0;cursor:zoom-in;border-radius:6px;flex:none}
+.gear-type{align-items:center}
+.gear-type>div{min-width:0}
+.gear-type h3 a:hover{color:var(--mint)}
+.card-photo{width:clamp(104px,35%,152px);aspect-ratio:1.22}
+.card-photo[data-kind="keyboard"] img{padding:5%}
+.gear-library .gear-item:only-child .card-photo{width:min(42%,225px);aspect-ratio:1.48}
+.gear-item .gear-users{margin-top:auto}
+.product-photo .series-label{position:absolute;left:0;bottom:0;padding:2px 5px;border-top-right-radius:5px;background:#10202ad6;color:#ecf6fa;font:500 11px/1.35 var(--body)}
+.photo-zoom{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#ffffffd9;color:#192b39;opacity:0;transition:opacity .14s ease}
+.photo-zoom .icon{width:14px;height:14px}
+.product-photo:is(:hover,:focus-visible) .photo-zoom{opacity:1}
+.hardware-list>div{align-items:center;grid-template-columns:60px minmax(0,1fr)}
+.hardware-list dd{display:flex;align-items:center;gap:13px}
+.hardware-list dd>.icon,.hardware-list .photo-missing{width:74px;height:25px;color:#8da1ac}
+.detail-photo{width:74px;height:57px}
+.detail-photo img{padding:5px}
+.detail-photo .photo-zoom{display:none}
+.device-model{flex:1;min-width:0;justify-content:space-between}
+.device-model .icon{flex:none}
+body:has(#photo-dialog[open]){overflow:hidden}
+#photo-dialog{width:min(560px,calc(100vw - 32px));background:var(--surface)}
+#photo-dialog>button{position:absolute;top:12px;right:12px;z-index:1;background:#192530e8;color:white;border-radius:50%}
+#photo-dialog>button:hover{background:#0f1c25}
+#photo-dialog>button span{display:flex}
+.photo-stage{height:min(56dvh,400px)}
+.photo-stage img{padding:clamp(14px,5vw,34px)}
+#photo-dialog.portrait-view{width:min(388px,calc(100vw - 32px))}
+.portrait-view .photo-stage{background:linear-gradient(150deg,#506576,#26384b);height:min(52dvh,360px)}
+.portrait-view .photo-stage img{mix-blend-mode:normal;padding:0;object-position:center bottom}
+.photo-info{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:17px 21px}
+.photo-info small{color:var(--muted)}
+.photo-info h2{font:650 21px/1.25 var(--body);margin:5px 0 0;overflow-wrap:anywhere}
+.photo-info a:not([hidden]){display:flex;align-items:center;gap:5px;flex:none;color:var(--mint);font-size:13px}
+.photo-info .icon{width:14px;height:14px}
+@media(min-width:641px) and (max-width:900px) {
+  .section .gear-type{flex-direction:column;align-items:stretch}
+  .section .card-photo{width:100%;height:126px}
+  .section .card-photo img{padding:10px}
+}
+@media(max-width:760px){
+  .player-top .avatar{width:56px;height:59px}
+}
+@media(max-width:580px){
+  .player-top .avatar{width:63px;height:65px}
+  .dialog-head .avatar{width:54px;height:56px}
+  .gear-type{align-items:center}
+  .card-photo{width:34%;min-width:87px;aspect-ratio:1.12}
+  .hardware-list>div{grid-template-columns:48px minmax(0,1fr)}
+  .hardware-list dd{gap:9px}
+  .hardware-list dd>.icon,.hardware-list .photo-missing{width:59px}
+  .detail-photo{width:59px;height:49px}
+  .device-model{font-size:14px;gap:4px}
+  .photo-stage{height:min(83vw,53dvh)}
+  .photo-info{padding:14px 16px}
+  .photo-info h2{font-size:17px}
+}

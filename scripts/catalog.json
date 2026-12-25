@@ -1,0 +1,172 @@
+[
+  {
+    "name": "Logitech G903",
+    "kind": "mouse",
+    "file": "brand-110cb0d61577ccab25.webp",
+    "url": "https://www.logitechg.com/en-us/shop/p/g903-hero-wireless-gaming-mouse"
+  },
+  {
+    "name": "Logitech G512",
+    "kind": "keyboard",
+    "file": "brand-4fdb4aef82600eeecc.webp",
+    "url": "https://www.logitechg.com/en-us/shop/p/g512-mechanical-gaming-keyboard"
+  },
+  {
+    "name": "Logitech G Pro X2 Rapid",
+    "kind": "keyboard",
+    "file": "brand-ff807b7b7096f65cc0.webp",
+    "url": "https://www.logitechg.com/en-us/shop/p/pro-x2-rapid.920-014092"
+  },
+  {
+    "name": "Logitech G PowerPlay",
+    "kind": "mousepad",
+    "file": "brand-6b19589a1a45bd8f73.webp",
+    "url": "https://www.logitechg.com/en-us/shop/p/powerplay-wireless-charging.943-000109"
+  },
+  {
+    "name": "Logitech G240",
+    "kind": "mousepad",
+    "file": "brand-b1824c9da67014de53.webp",
+    "url": "https://www.logitechg.com/en-us/shop/p/g240-cloth-gaming-mouse-pad"
+  },
+  {
+    "name": "Logitech G Pro X3 LIGHTSPEED Headset",
+    "kind": "headset",
+    "file": "brand-112bf2af19c1f21b79.webp",
+    "url": "https://www.logitechg.com/en-us/shop/p/pro-x3-lightspeed.981-001738"
+  },
+  {
+    "name": "ZOWIE EC3-DW Black",
+    "kind": "mouse",
+    "file": "brand-82932f6bbb9ccbb28c.webp",
+    "url": "https://zowie.benq.com/en-ap/mouse/ec3-dw.html"
+  },
+  {
+    "name": "ZOWIE H-SR III",
+    "kind": "mousepad",
+    "file": "brand-466c6c89b7606b8c8f.webp",
+    "url": "https://zowie.benq.com/en-ap/mouse-pad/h-sr-iii.html"
+  },
+  {
+    "name": "ZOWIE G-SR 4",
+    "kind": "mousepad",
+    "file": "brand-f51e51f40d356314d4.webp",
+    "url": "https://zowie.benq.com/en-ap/mouse-pad/g-sr-4.html"
+  },
+  {
+    "name": "ASUS ROG Swift OLED PG259QWS Ace",
+    "kind": "monitor",
+    "file": "brand-f7a5d77d1b686b0f14.webp",
+    "url": "https://rog.asus.com/monitors/23-to-24-5-inches/rog-swift-oled-pg259qws-ace/spec/"
+  },
+  {
+    "name": "ASUS ROG Harpe II Ace Mini",
+    "kind": "mouse",
+    "file": "brand-54dc9c69ae566f825a.webp",
+    "url": "https://rog.asus.com/mice-mouse-pads/mice/ambidextrous/rog-harpe-ii-ace-mini/spec/"
+  },
+  {
+    "name": "Razer DeathAdder V3 Pro Faker Edition",
+    "kind": "mouse",
+    "file": "brand-1c722d60ad38ac4065.webp",
+    "url": "https://www.razer.com/newsroom/product-news/razer-welcomes-the-deathadder-v3-pro-faker-edition-and-deathadder-v3-to-the-cult-favorite-mouse-line"
+  },
+  {
+    "name": "Wooting 80HE TenZ Edition",
+    "kind": "keyboard",
+    "file": "brand-d92ab8459436c41d7f.webp",
+    "url": "https://wooting.io/wooting-80he-tenz"
+  },
+  {
+    "name": "Corsair K65 Rapidfire",
+    "kind": "keyboard",
+    "file": "brand-44e9a1453c03cd9876.webp",
+    "url": "https://www.corsair.com/us/en/p/certified-refurbished/ch-9110014-na-rf/ch-9110014-na-rf"
+  },
+  {
+    "name": "Corsair K95 RGB PLATINUM",
+    "kind": "keyboard",
+    "file": "brand-76422ede540c7bdd33.webp",
+    "url": "https://www.corsair.com/ww/en/p/keyboards/ch-9127014-na/k95-rgb-platinum-mechanical-gaming-keyboard-a-cherrya-mx-speed-a-black-ch-9127014-na"
+  },
+  {
+    "name": "Corsair Void RGB Elite White",
+    "kind": "headset",
+    "file": "brand-89e53c23424ae6436c.webp",
+    "url": "https://www.corsair.com/us/en/p/gaming-headsets/ca-9011202-na/void-rgb-elite-wireless-premium-gaming-headset-with-7-1-surround-sound-white-ca-9011202-na"
+  },
+  {
+    "name": "Corsair MM300",
+    "kind": "mousepad",
+    "file": "brand-7f303d16567a23c0d4.webp",
+    "url": "https://www.corsair.com/eu/en/p/mousepads/CH-9000106-WW/mm300-anti-fray-cloth-gaming-mouse-pad-medium-ch-9000106-ww"
+  },
+  {
+    "name": "Corsair MM PRO",
+    "kind": "mousepad",
+    "file": "brand-b0e0eea2bed0351acc.webp",
+    "url": "https://www.corsair.com/us/en/p/mousepads/ch-941c060-ww/mm-pro-control-large-esports-tuned-cloth-mouse-pad-black-ch-941c060-ww",
+    "series": true
+  },
+  {
+    "name": "Corsair Vanguard Pro 96",
+    "kind": "keyboard",
+    "file": "brand-0448bdc46126c616ef.webp",
+    "url": "https://www.corsair.com/us/en/p/keyboards/ch-91e911g-na/vanguard-pro-96-hall-effect-gaming-keyboard-ch-91e911g-na"
+  },
+  {
+    "name": "Razer Huntsman Elite",
+    "kind": "keyboard",
+    "file": "brand-aaeb4292a4e13c9d27.webp",
+    "url": "https://www.razer.com/newsroom/product-news/razer-huntsman-keyboard-delivers-speed-of-light-gaming-performance-with-new-switch-technology"
+  },
+  {
+    "name": "Razer BlackWidow Lite",
+    "kind": "keyboard",
+    "file": "brand-04e8cdd6a01a278870.webp",
+    "url": "https://www.razer.com/newsroom/product-news/razer-brings-top-performance-components-and-raises-the-standard-of-productivity-keyboards-with-the-blackwidow-lite"
+  },
+  {
+    "name": "ATK A9 Chronicle Edition",
+    "kind": "mouse",
+    "file": "brand-1cb5cd5733454b672f.webp",
+    "url": "https://www.atk.store/products/atk-dragonfly-a9-ultimate-lightweight-wireless-mouse",
+    "series": true
+  },
+  {
+    "name": "ASUS ROG Azoth",
+    "kind": "keyboard",
+    "file": "brand-e4d27299b78ea686a8.webp",
+    "url": "https://rog.asus.com/keyboards/keyboards/aura-rgb/rog-azoth-model/"
+  },
+  {
+    "name": "Razer BlackWidow V3 Pro",
+    "kind": "keyboard",
+    "file": "brand-5b1f19a3b7d239f6eb.webp",
+    "url": "https://www.razer.com/newsroom/product-news/razer-unleashes-a-fleet-of-wireless-flagships"
+  },
+  {
+    "name": "Razer BlackWidow V4 Pro",
+    "kind": "keyboard",
+    "file": "brand-cedfa62c4d6d0c2f34.webp",
+    "url": "https://www.razer.com/newsroom/product-news/experience-ultimate-control-and-immersion-with-the-new-razer-blackwidow-v4-pro"
+  },
+  {
+    "name": "Razer DeathAdder V2 Pro",
+    "kind": "mouse",
+    "file": "brand-713e59412bcc5b74ce.webp",
+    "url": "https://www.razer.com/newsroom/product-news/razer-unleashes-a-fleet-of-wireless-flagships"
+  },
+  {
+    "name": "Razer Huntsman V2",
+    "kind": "keyboard",
+    "file": "brand-a26a9b8fb40800a100.webp",
+    "url": "https://www.razer.com/newsroom/product-news/meet-the-worlds-fastest-keyboard-the-new-razer-huntsman-v2"
+  },
+  {
+    "name": "HyperX Cloud Flight S",
+    "kind": "headset",
+    "file": "brand-8e5747c7a6c8ea4f46.webp",
+    "url": "https://au.hyperx.com/blogs/press/hyperx-now-shipping-cloud-flight-s-wireless-gaming-headset-with-qi-charging"
+  }
+]

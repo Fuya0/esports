@@ -18,7 +18,13 @@ GitHub Actions 只将 `site/` 目录发布到此仓库的 GitHub Pages。站点�
 
 手动运行时可用 `all` 更新全部、`cs2` 只更新 CS2、`arena` 只更新 VALORANT 和英雄联盟。定时任务默认更新全部。
 
-脚本按站点访问规则限速读取公开 HTML，更新榜单和常用选手。校验失败或暂时缺席的选手保留上次记录。全部来源失败时停止发布。更新成功后仅将 `site/data.js` 写回本仓库，使用 GitHub Actions 提供的临时权限，无需个人令牌。
+脚本按站点访问规则限速读取公开 HTML，更新榜单和常用选手。校验失败或暂时缺席的选手保留上次记录。全部来源失败时停止发布。更新成功后，工作流用 GitHub Actions 的临时权限将数据、图片和来源记录一并写回本仓库。
+
+## 头像和产品图
+
+图片以 WebP 保存在 `site/assets/players/` 和 `site/assets/gear/`。每次更新会限量补充缺图并保留已有图片。产品按设备类别和完整型号匹配，参考图标有“系列图”。点击照片可放大，点击型号可查使用者。自动抓取的来源和人工核对的补充来源记录在 `scripts/` 下的 JSON 文件中。
+
+运行 `python scripts/media.py --sync all` 获取缺图并生成索引。离线重建用 `python scripts/media.py`，校验索引和文件用 `python scripts/media.py --check`。
 
 本地运行需要 Python 3.12。仅检查已有数据时运行 `python scripts/refresh.py --check`，运行测试使用 `python -m unittest discover -s scripts`。需要手动同步时，先用 `python -m pip install -r scripts/requirements.txt` 安装依赖，再执行 `python scripts/refresh.py`。
 

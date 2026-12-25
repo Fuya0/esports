@@ -44,6 +44,9 @@ const icon = name => '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">'
 const escapeText = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const main = document.querySelector("#main");
 const dialog = document.querySelector("#detail-dialog");
+const photoDialog = document.querySelector("#photo-dialog");
+const portraits = window.PLAYBOOK_MEDIA?.portraits || {};
+const brokenPhotos = new Set();
 // A profile ID is also a route, a favorite key and a local image filename.
 const playerIndex = new Map();
 for (const p of window.PLAYERS || []) {
@@ -111,7 +114,10 @@ function sectionTitle(title, sub, link = "", label = "查看全部") {
   ${link ? `<a class="text-link" href="${link}">${label}${icon("chevron")}</a>` : ""}</div>`;
 }
 function avatar(p) {
-  return `<span class="avatar${p.avatar===false?" letter-avatar":""}" aria-hidden="true" style="--player-hue:${[...p.id].reduce((v,c)=>(v*31+c.charCodeAt(0))%360,0)}">${escapeText(p.name.slice(0,1).toUpperCase())}${p.avatar===false?"":`<img src="assets/players/${p.id}.webp" alt="" loading="lazy">`}</span>`;
+  const file=`assets/players/${p.id}.webp`;
+  const available=(Object.hasOwn(portraits,p.id) || p.avatar!==false) && !brokenPhotos.has(file);
+  const image=available?`<img data-portrait src="${file}" alt="" loading="lazy" decoding="async">`:"";
+  return `<span class="avatar${available?"":" letter-avatar"}" aria-hidden="true" style="--player-hue:${[...p.id].reduce((v,c)=>(v*31+c.charCodeAt(0))%360,0)}"><span>${escapeText(p.name.slice(0,1).toUpperCase())}</span>${image}</span>`;
 }
 function reticle(p) {
   const r = p.reticle;
@@ -220,6 +226,54 @@ const brandAliases = {
 const normalize = value => String(value || "").normalize("NFKC").trim().toLowerCase()
   .replace(/(\d)\s*[×x*]\s*(?=\d)/g,"$1x").replace(/(\d)\s+hz\b/g,"$1hz");
 const modelKey = value => normalize(value).replace(/[\s\-_.]/g,"");
+const photoKey = (type,name) => type+"|"+normalize(name);
+const productPhotos = new Map();
+for (const item of window.PLAYBOOK_MEDIA?.gear || []) {
+  if (!item || !Object.hasOwn(gearTypes,item.kind) || typeof item.name!=="string"
+      || !/^[A-Za-z0-9][A-Za-z0-9_-]*\.webp$/.test(item.file)) continue;
+  productPhotos.set(photoKey(item.kind,item.name), {...item,src:"assets/gear/"+item.file});
+}
+function productPhoto(type,name,mode) {
+  const key=photoKey(type,name), item=productPhotos.get(key);
+  if (!item || brokenPhotos.has(item.src)) {
+    return mode==="card"?`<span class="gear-pictogram">${icon(type)}</span>`:icon(type);
+  }
+  const badge=item.series?'<small class="series-label">系列图</small>':"";
+  const title=escapeText(name)+(item.series?"（系列图）":"");
+  const image=`<img data-product src="${item.src}" alt="" loading="lazy" decoding="async">`;
+  if (mode==="compact") return `<span class="product-photo compact-photo" title="${title}" data-kind="${type}">${image}</span>`;
+  return `<button type="button" class="product-photo ${mode}-photo" data-photo="${escapeText(key)}" data-kind="${type}" aria-label="放大查看 ${title}">${image}${badge}<span class="photo-zoom">${icon("search")}</span></button>`;
+}
+function showPhoto(item,label) {
+  if (!item || brokenPhotos.has(item.src)) return;
+  const img=photoDialog.querySelector("img");
+  img.alt=item.name;
+  img.src=item.src;
+  photoDialog.querySelector("#photo-title").textContent=item.name;
+  photoDialog.querySelector("small").textContent=label||gearTypes[item.kind]+(item.series?" · 同系列参考图":"");
+  photoDialog.classList.toggle("portrait-view",Boolean(label));
+  const credit=photoDialog.querySelector("a");
+  credit.hidden=!/^https:\/\//.test(item.url);
+  if (!credit.hidden) credit.href=item.url;
+  photoDialog.showModal();
+}
+// The page can remain open while the weekly catalog is being replaced.
+document.addEventListener("error",e=>{
+  const img=e.target;
+  if (!(img instanceof HTMLImageElement) || !img.matches("[data-portrait],[data-product]")) return;
+  brokenPhotos.add(img.getAttribute("src"));
+  const host=img.parentElement;
+  if (!host) return;
+  if (img.hasAttribute("data-portrait")) {
+    host.classList.add("letter-avatar");
+    img.remove();
+  } else {
+    const fallback=document.createElement("span");
+    fallback.className=host.classList.contains("card-photo")?"gear-pictogram":"photo-missing";
+    fallback.innerHTML=icon(host.dataset.kind);
+    host.replaceWith(fallback);
+  }
+},true);
 function modelFields(type, name) {
   const brand = normalize(name).split(/[\s-]/);
   const aliases = brand.map(word=>Object.hasOwn(brandAliases,word)?brandAliases[word]:"").join(" ");
@@ -233,7 +287,9 @@ function modelUrl(type,name) {
 }
 function deviceLink(p,type,cls) {
   const name = p.gear[type];
-  return `<a class="${cls}" href="${modelUrl(type,name)}" aria-label="查看${gearTypes[type]} ${escapeText(name)} 的使用选手">${icon(type)}<span>${escapeText(name)}</span></a>`;
+  const thumb=cls==="card-mouse"?productPhoto(type,name,"compact"):"";
+  const badge=thumb&&productPhotos.get(photoKey(type,name))?.series?'<small>系列图</small>':"";
+  return `<a class="${cls}" href="${modelUrl(type,name)}" aria-label="查看${gearTypes[type]} ${escapeText(name)} 的使用选手">${thumb}<span>${escapeText(name)}</span>${badge}${cls==="device-model"?icon("chevron"):""}</a>`;
 }
 function sourceLine(label,date,url,name) {
   let source;
@@ -246,7 +302,7 @@ function deviceDetails(p) {
   const video = Object.keys(videoTypes).filter(key=>p.video?.[key]);
   if (!gear.length && !video.length) return "";
   const settings = video.map(key=>`<div><dt>${videoTypes[key]}</dt><dd>${escapeText(p.video[key])}</dd></div>`).join("");
-  const hardware = gear.map(key=>`<div><dt>${gearTypes[key]}</dt><dd>${deviceLink(p,key,"device-model")}</dd></div>`).join("");
+  const hardware = gear.map(key=>`<div><dt>${gearTypes[key]}</dt><dd>${productPhoto(key,p.gear[key],"detail")}${deviceLink(p,key,"device-model")}</dd></div>`).join("");
   const source = sourceLine("外设与画面",p.gearDate,p.gearSource,p.gearSourceName);
   return `<section class="detail-section"><h3>${icon("monitor")}外设与画面</h3>
       ${settings?`<dl class="video-stats">${settings}</dl>`:""}
@@ -282,7 +338,7 @@ function gearCard({kind,name,users},filter={}) {
   const game=filter.game && filter.game!=="all" ? "&amp;game="+filter.game : "";
   const more=users.length>shown.length ? `<a class="more-users" href="${modelUrl(kind,name)}${game}" aria-label="查看所有使用 ${escapeText(name)} 的选手">查看全部${icon("chevron")}</a>` : "";
   return `<article class="gear-item gear-${kind}">
-    <div class="gear-type"><span class="gear-pictogram">${icon(kind)}</span><div><small>${gearTypes[kind]} · ${users.length} 位选手</small><h3>${escapeText(name)}</h3></div></div>
+    <div class="gear-type">${productPhoto(kind,name,"card")}<div><small>${gearTypes[kind]} · ${users.length} 位选手</small><h3><a href="${modelUrl(kind,name)}${game}">${escapeText(name)}</a></h3></div></div>
     <div class="gear-users">${profiles}${more}</div>
   </article>`;
 }
@@ -490,7 +546,9 @@ function details(p) {
   const supplement = p.extraSource && p.extraDate && p.extraSourceName ? sourceLine("补充资料",p.extraDate,p.extraSource,p.extraSourceName) : "";
   const showGearFirst=route().page==="gear";
   const extra=[p.hz&&`回报率 ${p.hz} Hz`,p.zoom!=null&&(p.ads!=null?"狙击开镜倍率 ":"开镜灵敏度 ")+p.zoom,p.ads!=null&&"瞄具倍率（ADS） "+p.ads].filter(Boolean).join("　·　");
-  return `<div class="dialog-body"><div class="dialog-head">${avatar(p)}<div><h2 class="dialog-title" id="detail-title">${escapeText(p.name)}</h2><small>${escapeText(byline)}</small></div>
+  const headshot=p.avatar&&!brokenPhotos.has(`assets/players/${p.id}.webp`)
+    ? `<button class="photo-portrait" type="button" data-enlarge-player aria-label="放大查看 ${escapeText(p.name)} 的头像">${avatar(p)}</button>` : avatar(p);
+  return `<div class="dialog-body"><div class="dialog-head">${headshot}<div><h2 class="dialog-title" id="detail-title">${escapeText(p.name)}</h2><small>${escapeText(byline)}</small></div>
     <div class="dialog-actions">${favoriteButton(p,true)}<button class="icon-button" data-close aria-label="关闭选手档案">${icon("close")}</button></div></div>
     ${showGearFirst?deviceDetails(p):""}
     ${cells.length || extra ? `<section class="detail-section"><h3>${icon("mouse")}鼠标设置</h3>
@@ -537,6 +595,7 @@ function copyText(text) {
 function render(scroll=true) {
   visibleCount=pageSize;
   window.SensitivityLab?.unmount();
+  if (photoDialog.open) photoDialog.close();
   if (dialog.open) dialog.close();
   const r = route();
   const validGame = Object.hasOwn(games,r.game);
@@ -583,7 +642,14 @@ document.addEventListener("input",e => {
 document.addEventListener("click",async e => {
   const target=e.target.closest("button,a");
   if (!target) return;
-  if (target.matches(".skip")) {
+  if (target.hasAttribute("data-photo")) {
+    showPhoto(productPhotos.get(target.dataset.photo));
+  } else if (target.hasAttribute("data-enlarge-player") && activePlayer) {
+    const p=activePlayer;
+    showPhoto({src:`assets/players/${p.id}.webp`,name:p.name,url:portraits[p.id]},[games[p.game].short,p.team].filter(Boolean).join(" · "));
+  } else if (target.hasAttribute("data-dismiss-photo")) {
+    photoDialog.close();
+  } else if (target.matches(".skip")) {
     e.preventDefault();
     main.focus();
   } else if (target.matches(".device-model") && target.hash===location.hash) {
@@ -621,15 +687,15 @@ document.addEventListener("click",async e => {
   }
 });
 document.addEventListener("keydown",e=>{
-  if(e.key==="/" && !e.ctrlKey && !e.metaKey && !e.altKey && !dialog.open && !["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)){
+  if(e.key==="/" && !e.ctrlKey && !e.metaKey && !e.altKey && !dialog.open && !photoDialog.open && !["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)){
     const field=document.querySelector("#hero-query,#list-query");
     if(field){e.preventDefault();field.focus();}
   }
 });
-dialog.addEventListener("click", e => {
-  if(e.target!==dialog)return;
-  const rect=dialog.getBoundingClientRect();
-  if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();
+for (const panel of [dialog,photoDialog]) panel.addEventListener("click", e => {
+  if(e.target!==panel)return;
+  const rect=panel.getBoundingClientRect();
+  if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)panel.close();
 });
 dialog.addEventListener("close",()=>{
   if(dialog.open)return;
