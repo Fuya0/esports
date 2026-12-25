@@ -16,6 +16,8 @@ GitHub Actions 只将 `site/` 目录发布到此仓库的 GitHub Pages。站点�
 - EsportSettings 提供 [VALORANT](https://esportsettings.com/game/valorant/) 和 [英雄联盟](https://esportsettings.com/game/leagueoflegends/) 的公开资料。
 - 早期人工整理的补充资料链接保留在选手档案中。日期代表最近采集时间，选手可能已更换装备或设置。
 
+手动运行时可用 `all` 更新全部、`cs2` 只更新 CS2、`arena` 只更新 VALORANT 和英雄联盟。定时任务默认更新全部。
+
 脚本按站点访问规则限速读取公开 HTML，更新榜单和常用选手。校验失败或暂时缺席的选手保留上次记录。全部来源失败时停止发布。更新成功后仅将 `site/data.js` 写回本仓库，使用 GitHub Actions 提供的临时权限，无需个人令牌。
 
 本地运行需要 Python 3.12。仅检查已有数据时运行 `python scripts/refresh.py --check`，运行测试使用 `python -m unittest discover -s scripts`。需要手动同步时，先用 `python -m pip install -r scripts/requirements.txt` 安装依赖，再执行 `python scripts/refresh.py`。

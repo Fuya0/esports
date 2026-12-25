@@ -1,12 +1,12 @@
 """Refresh the static catalog. Network inputs are parsed as data, never executed."""
 
+import argparse
 from collections import Counter
 from datetime import date
 import json
 import math
 from pathlib import Path
 import re
-import sys
 
 CATALOG = Path(__file__).resolve().parents[1] / "site" / "data.js"
 PREFIX = "window.PLAYERS = "
@@ -136,7 +136,7 @@ def combine(old, fresh):
     return out
 
 
-def merge(rows, incoming):
+def merge(rows, incoming, expected=GAMES):
     players = {p["id"]: p for p in rows}
     by_source = {(p["game"], p["source"]): p["id"] for p in rows}
     counts = Counter()
@@ -164,7 +164,7 @@ def merge(rows, incoming):
         by_source[identity] = route
         seen.add(identity)
         counts[game] += 1
-    for game in GAMES:
+    for game in expected:
         if not counts[game]:
             print(f"::warning::No validated {game} records. Keeping previous snapshot.")
     check(sum(counts.values()), "No successful source. Aborting before upload.")
@@ -172,23 +172,31 @@ def merge(rows, incoming):
     return list(players.values())
 
 
-def refresh():
+def refresh(selection="all"):
     import arena
     import cs2
     rows = load()
     incoming = []
-    for source in (cs2, arena):
+    expected = []
+    for source, games in ((cs2, ("cs2",)), (arena, ("valorant", "lol"))):
+        if selection not in ("all", source.__name__):
+            continue
+        expected.extend(games)
+        print(f"Reading {source.__name__}", flush=True)
         try:
             incoming.extend(source.fetch())
         except Exception as exc:
+            print(f"Source error: {str(exc)[:350]!r}")
             print(f"::warning::{source.__name__} unavailable ({type(exc).__name__}). Retaining snapshot.")
-    save(merge(rows, incoming))
+    save(merge(rows, incoming, expected))
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--check"]:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--source", choices=["all", "cs2", "arena"], default="all")
+    args = parser.parse_args()
+    if args.check:
         print("Catalog:", dict(Counter(p["game"] for p in load())))
-    elif len(sys.argv) == 1:
-        refresh()
     else:
-        raise SystemExit("Usage: python scripts/refresh.py [--check]")
+        refresh(args.source)

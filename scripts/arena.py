@@ -220,7 +220,7 @@ def fetch():
         session.headers["User-Agent"] = AGENT
         robots = RobotFileParser()
 
-        def read(path):
+        def request(path):
             with session.get(BASE + path, allow_redirects=False, timeout=(6, 12), stream=True) as r:
                 if r.status_code in (401, 403, 429):
                     raise PermissionError(f"EsportSettings HTTP {r.status_code}")
@@ -232,6 +232,20 @@ def fetch():
                     if len(body) > 600000:
                         raise requests.RequestException("Unexpected page size")
                 return body.decode("utf-8", errors="replace")
+
+        def read(path):
+            for wait in (0, 5, 15):
+                if wait:
+                    time.sleep(wait)
+                try:
+                    return request(path)
+                except requests.exceptions.SSLError:
+                    raise
+                except (requests.ConnectionError, requests.Timeout) as exc:
+                    # Do not retry a server's HTTP refusal, robots denial or throttling.
+                    print(f"EsportSettings transport error: {str(exc)[:350]!r}", flush=True)
+                    if wait == 15:
+                        raise
 
         robots.parse(read("/robots.txt").splitlines())
         delay = max(1.25, robots.crawl_delay(AGENT) or 0)
