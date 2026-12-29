@@ -459,7 +459,7 @@ function rosterPage() {
     <section class="game-banner"><img src="assets/${r.game}.webp" alt=""><small>${game.english.toUpperCase()}</small><h1 class="page-heading">${game.name}</h1><div class="banner-actions">${r.game!=="lol" ? `<a class="lab-primary game-train" href="#/trainer?game=${r.game}&device=mouse">${icon("crosshair")} 测我的灵敏度</a>` : ""}<a class="hero-gear" href="#/gear?game=${r.game}">${icon("mouse")} 查选手外设</a></div></section>
     <details class="game-guide"><summary>${r.game==="lol" ? "设置键位" : "准星与灵敏度设置"}</summary><p>${game.guide}</p></details>
     <section class="section">${sectionTitle("选手配置","PLAYER SETTINGS")}` :
-    `${backLink()}<div class="page-heading-row"><h1 class="page-heading">${title}</h1>${count}</div>${isSaved ? '<a class="back-link" href="/transfer/">备份与恢复收藏及训练记录 ↗</a>' : ""}<section>`}
+    `${backLink()}<div class="page-heading-row"><h1 class="page-heading">${title}</h1>${count}</div><section>`}
     <div class="filters">${game ? count : `<div class="pills" aria-label="按游戏筛选">${pill("all","全部",filter)}${Object.entries(games).map(([id,g])=>pill(id,g.short,filter)).join("")}</div>`}${searchField(query)}</div>
     <div id="results" aria-live="polite">${resultsMarkup(list)}</div></section></div>`;
 }
