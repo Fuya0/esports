@@ -1,6 +1,6 @@
 # 电竞宝典
 
-[访问电竞宝典](https://fuya0.github.io/esports/) · [职业选手](https://fuya0.github.io/esports/#/players) · [外设库](https://fuya0.github.io/esports/#/gear) · [鼠标灵敏度测试](https://fuya0.github.io/esports/#/trainer)
+[访问电竞宝典](https://fuya0.cn/esports/) · [职业选手](https://fuya0.cn/esports/#/players) · [外设库](https://fuya0.cn/esports/#/gear) · [鼠标灵敏度测试](https://fuya0.cn/esports/#/trainer)
 
 个人电竞工具，收录 CS2、VALORANT 和英雄联盟的公开选手设置。支持按设备反查使用者、换算 DPI、收藏配置以及鼠标灵敏度盲测。选手资料页标有数据来源和核对时间。收藏和测试记录保存在当前浏览器。
 
